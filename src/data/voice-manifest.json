@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "model": "eleven_multilingual_v2",
+  "updatedAt": "2026-11-24T15:32:06.328Z",
+  "lines": {
+    "arg-df-disaster-opening": {
+      "file": "/audio/dialogue/elian/arg-df-disaster-opening.mp3",
+      "hash": "b5b33604",
+      "speakerId": "elian",
+      "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+      "characters": 248,
+      "bytes": 247892,
+      "priority": 2
+    },
+    "arg-df-forest-opening": {
+      "file": "/audio/dialogue/elian/arg-df-forest-opening.mp3",
+      "hash": "45580590",
+      "speakerId": "elian",
+      "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+      "characters": 282,
+      "bytes": 320617,
+      "priority": 2
+    },
+    "arg-df-health-opening": {
+      "file": "/audio/dialogue/elian/arg-df-health-opening.mp3",
+      "hash": "159b053e",
+      "speakerId": "elian",
+      "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+      "characters": 213,
+      "bytes": 233682,
+      "priority": 2
+    },
+    "arg-df-innovation-opening": {
+      "file": "/audio/dialogue/elian/arg-df-innovation-opening.mp3",
+      "hash": "b9a6f726",
+      "speakerId": "elian",
+      "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+      "characters": 243,
+      "bytes": 247056,
+      "priority": 2
+    },
+    "arg-df-renewables-opening": {
+      "file": "/audio/dialogue/elian/arg-df-renewables-opening.mp3",
+      "hash": "1a00341f",
+      "speakerId": "elian",
+      "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+      "characters": 279,
+      "bytes": 310168,
+      "priority": 2
+    },
+    "arg-df-science-opening": {
+      "file": "/audio/dialogue/elian/arg-df-science-opening.mp3",
+      "hash": "7b7f75d8",
+      "speakerId": "elian",
+      "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+      "characters": 291,
+      "bytes": 305571,
+      "priority": 2
+    },
+    "arg-df-wildlife-opening": {
+      "file": "/audio/dialogue/elian/arg-df-wildlife-opening.mp3",
+      "hash": "562f9e42",
+      "speakerId": "elian",
+      "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+      "characters": 247,
+      "bytes": 270044,
+      "priority": 2
+    },
+    "arg-px-climate-opening": {
+      "file": "/audio/dialogue/vexar/arg-px-climate-opening.mp3",
+      "hash": "7916484d",
+      "speakerId": "vexar",
+      "voiceId": "onwK4e9ZLuTAKqWW03F9",
+      "characters": 221,
+      "bytes": 368683,
+      "priority": 2
+    },
+    "arg-px-forest-opening": {
+      "file": "/audio/dialogue/vexar/arg-px-forest-opening.mp3",
+      "hash": "b36914dc",
+      "speakerId": "vexar",
+      "voiceId": "onwK4e9ZLuTAKqWW03F9",
+      "characters": 257,
+      "bytes": 379967,
+      "priority": 2
+    },
+    "arg-px-life-opening": {
+      "file": "/audio/dialogue/vexar/arg-px-life-opening.mp3",
+      "hash": "9a13a2fd",
+      "speakerId": "vexar",
+      "voiceId": "onwK4e9ZLuTAKqWW03F9",
+      "characters": 249,
+      "bytes": 325633,
+      "priority": 2
+    },
+    "arg-px-materials-opening": {
+      "file": "/audio/dialogue/vexar/arg-px-materials-opening.mp3",
+      "hash": "bb3e3196",
+      "speakerId": "vexar",
+      "voiceId": "onwK4e9ZLuTAKqWW03F9",
+      "characters": 276,
+      "bytes": 354890,
+      "priority": 2
+    },
+    "arg-px-ocean-opening": {
+      "file": "/audio/dialogue/vexar/arg-px-ocean-opening.mp3",
+      "hash": "c121cc5c",
+      "speakerId": "vexar",
+      "voiceId": "onwK4e9ZLuTAKqWW03F9",
+      "characters": 276,
+      "bytes": 379967,
+      "priority": 2
+    },
+    "arg-px-war-opening": {
+      "file": "/audio/dialogue/vexar/arg-px-war-opening.mp3",
+      "hash": "aaac8c8b",
+      "speakerId": "vexar",
+      "voiceId": "onwK4e9ZLuTAKqWW03F9",
+      "characters": 252,
+      "bytes": 351964,
+      "priority": 2
+    },
+    "intro-a1": {
+      "file": "/audio/dialogue/aurelion/intro-a1.mp3",
+      "hash": "810fe585",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 45,
+      "bytes": 45600,
+      "priority": 1
+    },
+    "intro-a2": {
+      "file": "/audio/dialogue/aurelion/intro-a2.mp3",
+      "hash": "814aa4e5",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 28,
+      "bytes": 37659,
+      "priority": 1
+    },
+    "intro-a3": {
+      "file": "/audio/dialogue/aurelion/intro-a3.mp3",
+      "hash": "8ee59e35",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 22,
+      "bytes": 30136,
+      "priority": 1
+    },
+    "intro-a4": {
+      "file": "/audio/dialogue/aurelion/intro-a4.mp3",
+      "hash": "0de83b14",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 53,
+      "bytes": 62736,
+      "priority": 1
+    },
+    "intro-n1": {
+      "file": "/audio/dialogue/narrator/intro-n1.mp3",
+      "hash": "320b43c0",
+      "speakerId": "narrator",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "characters": 25,
+      "bytes": 30136,
+      "priority": 1
+    },
+    "intro-n2": {
+      "file": "/audio/dialogue/narrator/intro-n2.mp3",
+      "hash": "412e279c",
+      "speakerId": "narrator",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "characters": 32,
+      "bytes": 35987,
+      "priority": 1
+    },
+    "intro-n3": {
+      "file": "/audio/dialogue/narrator/intro-n3.mp3",
+      "hash": "7fd24787",
+      "speakerId": "narrator",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "characters": 34,
+      "bytes": 37659,
+      "priority": 1
+    },
+    "intro-n4": {
+      "file": "/audio/dialogue/narrator/intro-n4.mp3",
+      "hash": "c055334e",
+      "speakerId": "narrator",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "characters": 59,
+      "bytes": 67334,
+      "priority": 1
+    },
+    "intro-n5": {
+      "file": "/audio/dialogue/narrator/intro-n5.mp3",
+      "hash": "fbbd93ac",
+      "speakerId": "narrator",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "characters": 51,
+      "bytes": 62736,
+      "priority": 1
+    },
+    "intro-n6": {
+      "file": "/audio/dialogue/narrator/intro-n6.mp3",
+      "hash": "7fd96bf8",
+      "speakerId": "narrator",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "characters": 30,
+      "bytes": 43510,
+      "priority": 1
+    },
+    "sig-aurelion": {
+      "file": "/audio/dialogue/aurelion/sig-aurelion.mp3",
+      "hash": "f04da3bb",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 101,
+      "bytes": 130446,
+      "priority": 1
+    },
+    "sig-chronos": {
+      "file": "/audio/dialogue/chronos/sig-chronos.mp3",
+      "hash": "64cf7c2a",
+      "speakerId": "chronos",
+      "voiceId": "SAz9YHcvj6GT2YYXdXww",
+      "characters": 102,
+      "bytes": 100771,
+      "priority": 1
+    },
+    "sig-elian": {
+      "file": "/audio/dialogue/elian/sig-elian.mp3",
+      "hash": "a53d2f75",
+      "speakerId": "elian",
+      "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+      "characters": 113,
+      "bytes": 125012,
+      "priority": 1
+    },
+    "sig-future": {
+      "file": "/audio/dialogue/future-generation/sig-future.mp3",
+      "hash": "da96c9b5",
+      "speakerId": "future",
+      "voiceId": "cgSgspJ2msm6clMCkdW9",
+      "characters": 79,
+      "bytes": 67752,
+      "priority": 1
+    },
+    "sig-terra": {
+      "file": "/audio/dialogue/terra/sig-terra.mp3",
+      "hash": "4e87ae03",
+      "speakerId": "terra",
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "characters": 88,
+      "bytes": 85724,
+      "priority": 1
+    },
+    "sig-vexar": {
+      "file": "/audio/dialogue/vexar/sig-vexar.mp3",
+      "hash": "b93d0ce9",
+      "speakerId": "vexar",
+      "voiceId": "onwK4e9ZLuTAKqWW03F9",
+      "characters": 68,
+      "bytes": 80709,
+      "priority": 1
+    },
+    "trial-address": {
+      "file": "/audio/dialogue/aurelion/trial-address.mp3",
+      "hash": "968a11aa",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 169,
+      "bytes": 208186,
+      "priority": 1
+    },
+    "verdict-1": {
+      "file": "/audio/dialogue/aurelion/verdict-1.mp3",
+      "hash": "7b797493",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 105,
+      "bytes": 119997,
+      "priority": 1
+    },
+    "verdict-2": {
+      "file": "/audio/dialogue/aurelion/verdict-2.mp3",
+      "hash": "2e0436e1",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 36,
+      "bytes": 44346,
+      "priority": 1
+    },
+    "verdict-probation": {
+      "file": "/audio/dialogue/aurelion/verdict-probation.mp3",
+      "hash": "1ed50b83",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 223,
+      "bytes": 260431,
+      "priority": 1
+    },
+    "verdict-redemption": {
+      "file": "/audio/dialogue/aurelion/verdict-redemption.mp3",
+      "hash": "96dbc82a",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 232,
+      "bytes": 262521,
+      "priority": 1
+    },
+    "verdict-warning": {
+      "file": "/audio/dialogue/aurelion/verdict-warning.mp3",
+      "hash": "c9ef10a7",
+      "speakerId": "aurelion",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "characters": 266,
+      "bytes": 309332,
+      "priority": 1
+    },
+    "witness-atmosphere-testimony": {
+      "file": "/audio/dialogue/witnesses/witness-atmosphere-testimony.mp3",
+      "hash": "f537e0a9",
+      "speakerId": "atmosphere",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "characters": 134,
+      "bytes": 145074,
+      "priority": 1
+    },
+    "witness-extinct-testimony": {
+      "file": "/audio/dialogue/witnesses/witness-extinct-testimony.mp3",
+      "hash": "81dde92b",
+      "speakerId": "extinct",
+      "voiceId": "cjVigY5qzO86Huf0OWal",
+      "characters": 133,
+      "bytes": 142985,
+      "priority": 1
+    },
+    "witness-forest-testimony": {
+      "file": "/audio/dialogue/witnesses/witness-forest-testimony.mp3",
+      "hash": "c64a8a1d",
+      "speakerId": "forest",
+      "voiceId": "pqHfZKP75CvOlQylNhV4",
+      "characters": 177,
+      "bytes": 272134,
+      "priority": 1
+    },
+    "witness-future-testimony": {
+      "file": "/audio/dialogue/future-generation/witness-future-testimony.mp3",
+      "hash": "ada60f38",
+      "speakerId": "future",
+      "voiceId": "cgSgspJ2msm6clMCkdW9",
+      "characters": 141,
+      "bytes": 137133,
+      "priority": 1
+    },
+    "witness-ocean-testimony": {
+      "file": "/audio/dialogue/witnesses/witness-ocean-testimony.mp3",
+      "hash": "1c1e522a",
+      "speakerId": "ocean",
+      "voiceId": "Xb7hH8MSUJpSbSDYk0k2",
+      "characters": 165,
+      "bytes": 192722,
+      "priority": 1
+    }
+  }
+}
