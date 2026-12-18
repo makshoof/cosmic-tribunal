@@ -1,0 +1,29 @@
+{
+  "file": "/audio/score/opening-theme.mp3",
+  "source": "procedural",
+  "generator": "scripts/compose-score.mjs",
+  "instrumental": true,
+  "seconds": 114,
+  "sampleRate": 44100,
+  "bytes": 2531872,
+  "integratedLufs": -16,
+  "loudnessRangeLu": 13.1,
+  "truePeakDbfs": -1.3,
+  "sceneStarts": [
+    0,
+    14,
+    40,
+    62,
+    88,
+    104
+  ],
+  "moments": {
+    "earth": 14,
+    "cut": 40,
+    "strike": 40.08,
+    "vacuum": 61.76,
+    "hit": 62.08,
+    "title": 88.08,
+    "boom": 104.1
+  }
+}

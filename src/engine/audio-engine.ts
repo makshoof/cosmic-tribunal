@@ -1,7 +1,10 @@
 import type { BedId, Mix } from "@/types/audio";
 import type { VoiceProfile } from "@/types/characters";
 
-type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
+type AudioWindow = Window & {
+  webkitAudioContext?: typeof AudioContext;
+  webkitOfflineAudioContext?: typeof OfflineAudioContext;
+};
 
 type Voice = {
   oscillators: OscillatorNode[];
@@ -9,6 +12,29 @@ type Voice = {
   gain: GainNode;
   timers: number[];
 };
+
+export type ScoreOptions = {
+  /** Where the picture is, in seconds. Used when the recording is ready late and has to join mid-scene. */
+  position?: () => number;
+  /** The bed that rises under the last seconds of the score and remains when it has ended. */
+  thenBed?: BedId;
+};
+
+type ScoreVoice = {
+  buffer: AudioBuffer;
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+  /** Context time at which `offset` seconds of the recording were sent to the output. */
+  startedAt: number;
+  offset: number;
+  thenBed: BedId | null;
+  watch: number;
+};
+
+/** A recorded score is mastered hot. This seats its loud passages a few decibels above the voices at the default mix. */
+const SCORE_LEVEL = 0.8;
+/** How long before the end of a score its follow-on bed starts to rise, in seconds. */
+const SCORE_HANDOFF = 5;
 
 export type DialogueHooks = {
   onstart?: () => void;
@@ -85,6 +111,10 @@ export class AudioEngine {
   private sfx: GainNode | null = null;
   private bed: Voice | null = null;
   private bedId: BedId | null = null;
+  private scoreVoice: ScoreVoice | null = null;
+  private scoreBuffers = new Map<string, AudioBuffer>();
+  private scoreLoads = new Map<string, Promise<boolean>>();
+  private scoreRequest = 0;
   private noise: AudioBuffer | null = null;
   private ducked = false;
   private dialogueEl: HTMLAudioElement | null = null;
@@ -113,6 +143,8 @@ export class AudioEngine {
     this.applyGains();
     if (this.dialogueEl) this.dialogueEl.volume = this.dialogueLevel();
     if (prefs.muted || prefs.dialogue <= 0.01 || prefs.master <= 0.01) this.stopSpeech();
+    // A context that was left asleep while muted has to wake when the sound comes back.
+    if (!prefs.muted && this.ctx?.state === "suspended" && typeof document !== "undefined" && !document.hidden) void this.ctx.resume();
   }
 
   get mix() {
@@ -137,7 +169,8 @@ export class AudioEngine {
   }
 
   resumeIfAudible() {
-    if (!this.prefs.muted && this.ctx && this.ctx.state === "suspended") void this.ctx.resume();
+    // A playing score is also the clock of its scene, so it resumes even when the sound is muted.
+    if ((!this.prefs.muted || this.scoreVoice) && this.ctx && this.ctx.state === "suspended") void this.ctx.resume();
     if (this.pausedByVisibility) {
       this.pausedByVisibility = false;
       this.resumeDialogue();
@@ -192,6 +225,187 @@ export class AudioEngine {
       }
     }
     window.setTimeout(() => voice.gain.disconnect(), fade * 1000 + 80);
+  }
+
+  /* ---------------------------------------------------------------- score */
+
+  /**
+   * Fetches and decodes a recorded score ahead of time, so it can start on the frame it is asked for.
+   * Safe before the first gesture: decoding needs no sound card, so the real context stays asleep.
+   * Resolves to false when the recording cannot be used; the synthesized beds carry the scene then.
+   */
+  preloadScore(url: string) {
+    if (typeof window === "undefined") return Promise.resolve(false);
+    let load = this.scoreLoads.get(url);
+    if (!load) {
+      load = this.loadScore(url);
+      this.scoreLoads.set(url, load);
+    }
+    return load;
+  }
+
+  /**
+   * Plays a recorded score through the music bus, so voices duck it like any bed. Returns true when it
+   * started at once. A recording that is still loading joins when it is ready, at the place `position`
+   * reports, and replaces whatever bed was standing in for it.
+   */
+  playScore(url: string, options: ScoreOptions = {}) {
+    this.stopScore(0.4);
+    const ctx = this.context();
+    if (!ctx || !this.music) return false;
+    if (ctx.state === "suspended") void ctx.resume();
+    const request = this.scoreRequest;
+    const thenBed = options.thenBed ?? null;
+    const ready = this.scoreBuffers.get(url);
+    if (ready) {
+      this.replaceBedWithScore(0.6);
+      this.launchScore(ready, 0, thenBed, 0.03);
+      return true;
+    }
+    void this.preloadScore(url).then(() => {
+      const buffer = this.scoreBuffers.get(url);
+      if (!buffer || this.scoreRequest !== request) return;
+      const at = Math.max(0, options.position?.() ?? 0);
+      if (at >= buffer.duration - SCORE_HANDOFF) return;
+      this.replaceBedWithScore(1.4);
+      this.launchScore(buffer, at, thenBed, at < 0.5 ? 0.05 : 1.2);
+    });
+    return false;
+  }
+
+  stopScore(fade = 0.8) {
+    // Also withdraws a recording that was asked for and has not arrived yet.
+    this.scoreRequest += 1;
+    const voice = this.scoreVoice;
+    this.scoreVoice = null;
+    if (voice) this.retireScore(voice, fade);
+  }
+
+  /** Frees a decoded recording. A minute of stereo sound is tens of megabytes; the next preload fetches it again. */
+  releaseScore(url: string) {
+    this.scoreBuffers.delete(url);
+    this.scoreLoads.delete(url);
+  }
+
+  get scoreActive() {
+    return this.scoreVoice !== null;
+  }
+
+  /**
+   * Where the score is, in seconds, as it is being heard. Null when no score is running (none
+   * playing, or the context asleep), in which case the picture keeps its own time.
+   */
+  scoreTime() {
+    const voice = this.scoreVoice;
+    if (!voice || !this.ctx || this.ctx.state !== "running") return null;
+    return this.scorePosition(voice);
+  }
+
+  /** Moves a playing score to another place, with a crossfade too short to hear as one. */
+  seekScore(seconds: number) {
+    const voice = this.scoreVoice;
+    if (!voice || !this.ctx) return;
+    this.scoreVoice = null;
+    this.retireScore(voice, 0.08);
+    if (seconds >= voice.buffer.duration - 0.1) {
+      if (voice.thenBed) this.playBed(voice.thenBed);
+      return;
+    }
+    this.launchScore(voice.buffer, Math.max(0, seconds), voice.thenBed, 0.08);
+  }
+
+  private async loadScore(url: string) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`The score could not be fetched (${response.status}).`);
+      const bytes = await response.arrayBuffer();
+      const Offline = window.OfflineAudioContext || (window as AudioWindow).webkitOfflineAudioContext;
+      const decoder: BaseAudioContext | null = this.ctx ?? (Offline ? new Offline(2, 1, 44100) : null);
+      if (!decoder) throw new Error("This browser cannot decode audio.");
+      this.scoreBuffers.set(url, await decoder.decodeAudioData(bytes));
+      return true;
+    } catch {
+      // Forget the attempt, so a later request can try again.
+      this.scoreLoads.delete(url);
+      return false;
+    }
+  }
+
+  private replaceBedWithScore(fade: number) {
+    this.stopBed(fade);
+    this.bedId = null;
+  }
+
+  /** Starts the recording so that `position` seconds of it are what is heard now. */
+  private launchScore(buffer: AudioBuffer, position: number, thenBed: BedId | null, fadeIn: number) {
+    const ctx = this.ctx;
+    if (!ctx || !this.music) return;
+    const now = ctx.currentTime;
+    // What is scheduled now reaches the loudspeaker a moment later, so the recording starts that far in.
+    const offset = Math.min(buffer.duration - 0.05, position + this.outputDelay());
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(SCORE_LEVEL, now + fadeIn);
+    gain.connect(this.music);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain);
+    const voice: ScoreVoice = { buffer, source, gain, startedAt: now, offset, thenBed, watch: 0 };
+    source.onended = () => {
+      if (this.scoreVoice !== voice) return;
+      this.scoreVoice = null;
+      window.clearInterval(voice.watch);
+      gain.disconnect();
+      if (voice.thenBed) this.playBed(voice.thenBed);
+    };
+    source.start(now, offset);
+    if (thenBed) {
+      // The hand-off follows the audio clock, not a timer: a hidden tab pauses the score, and the bed waits with it.
+      voice.watch = window.setInterval(() => {
+        if (this.scoreVoice !== voice) {
+          window.clearInterval(voice.watch);
+          return;
+        }
+        if (this.scorePosition(voice) < buffer.duration - SCORE_HANDOFF) return;
+        window.clearInterval(voice.watch);
+        voice.thenBed = null;
+        this.playBed(thenBed);
+      }, 400);
+    }
+    this.scoreVoice = voice;
+  }
+
+  private retireScore(voice: ScoreVoice, fade: number) {
+    window.clearInterval(voice.watch);
+    voice.source.onended = null;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const stopAt = ctx.currentTime + fade;
+    voice.gain.gain.cancelScheduledValues(ctx.currentTime);
+    voice.gain.gain.setValueAtTime(voice.gain.gain.value, ctx.currentTime);
+    voice.gain.gain.linearRampToValueAtTime(0, stopAt);
+    try {
+      voice.source.stop(stopAt + 0.05);
+    } catch {
+      /* already stopped */
+    }
+    window.setTimeout(() => voice.gain.disconnect(), fade * 1000 + 200);
+  }
+
+  /**
+   * The context's clock runs ahead of the loudspeaker by the output latency: a few hundredths of a
+   * second, far more over Bluetooth. What is heard is what the picture has to follow.
+   */
+  private outputDelay() {
+    const ctx = this.ctx;
+    if (!ctx) return 0;
+    return Math.min(0.4, Math.max(0, ctx.outputLatency || ctx.baseLatency || 0));
+  }
+
+  private scorePosition(voice: ScoreVoice) {
+    const ctx = this.ctx;
+    if (!ctx) return 0;
+    return Math.min(voice.buffer.duration, Math.max(0, ctx.currentTime - voice.startedAt + voice.offset - this.outputDelay()));
   }
 
   /* ------------------------------------------------------------------ sfx */
@@ -288,6 +502,70 @@ export class AudioEngine {
     gain.connect(this.sfx);
     source.start(time);
     source.stop(time + 1.1);
+  }
+
+  /** Urgent red-signal alert pulses for the interruption scene. */
+  alert() {
+    const ctx = this.context();
+    if (!ctx || !this.sfx || this.prefs.muted) return;
+    const time = ctx.currentTime;
+    [0, 0.46, 0.92].forEach((offset) => {
+      const start = time + offset;
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(780, start);
+      osc.frequency.linearRampToValueAtTime(660, start + 0.26);
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 920;
+      filter.Q.value = 6;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.26, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfx!);
+      osc.start(start);
+      osc.stop(start + 0.36);
+    });
+  }
+
+  /** A rising swell with a warm chord sting for the title reveal. */
+  reveal() {
+    const ctx = this.context();
+    if (!ctx || !this.sfx || this.prefs.muted) return;
+    const time = ctx.currentTime;
+    const source = ctx.createBufferSource();
+    source.buffer = this.noiseBuffer();
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.value = 1.4;
+    filter.frequency.setValueAtTime(200, time);
+    filter.frequency.exponentialRampToValueAtTime(3200, time + 1.4);
+    const swell = ctx.createGain();
+    swell.gain.setValueAtTime(0.0001, time);
+    swell.gain.exponentialRampToValueAtTime(0.14, time + 1.1);
+    swell.gain.exponentialRampToValueAtTime(0.0001, time + 1.9);
+    source.connect(filter);
+    filter.connect(swell);
+    swell.connect(this.sfx);
+    source.start(time);
+    source.stop(time + 2.0);
+    [261.63, 392.0, 523.25].forEach((frequency, index) => {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = frequency;
+      const gain = ctx.createGain();
+      const start = time + 0.7 + index * 0.05;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.5);
+      osc.connect(gain);
+      gain.connect(this.sfx!);
+      osc.start(start);
+      osc.stop(start + 1.6);
+    });
   }
 
   /* -------------------------------------------------------------- dialogue */

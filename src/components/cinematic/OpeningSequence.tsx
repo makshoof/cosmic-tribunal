@@ -15,6 +15,21 @@ import { getAudioEngine } from "@/engine/audio-engine";
 import { stopLines, speakLine } from "@/engine/dialogue-engine";
 import { INTRO_ENTRY_AT, introCueAt, introSceneAt, sceneProgress } from "@/engine/scene-engine";
 
+/**
+ * The opening score: an original piece written against this prologue's scene clock and rendered by
+ * `npm run score`. Its hits and silences sit on the scene changes, so while it plays it is the clock.
+ */
+const OPENING_SCORE = "/audio/score/opening-theme.mp3";
+/** How far the score may fall behind the picture before it is moved forward instead of waited for, in seconds. */
+const SCORE_SLACK = 0.35;
+
+/** Starts the score from the top. Until it is decoded, or if it cannot be, the synthesized beds stand in. */
+function startOpeningScore(clock: { current: number }) {
+  const engine = getAudioEngine();
+  engine.unlock();
+  if (!engine.playScore(OPENING_SCORE, { position: () => clock.current, thenBed: "court" })) engine.playBed("void");
+}
+
 const SCENE_NAMES: Record<number, string> = {
   1: "Scene 01 · Absolute darkness",
   2: "Scene 02 · The blue planet",
@@ -33,30 +48,46 @@ export function OpeningSequence() {
   const elapsedRef = useRef(0);
   const cueRef = useRef<string | null>(null);
   const impactRef = useRef(false);
+  const sceneSfxRef = useRef<Set<number>>(new Set());
   const titleRef = useRef<HTMLDivElement>(null);
   const reduced = state.settings.reducedMotion;
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
+    // Fetch and decode the score while the gate is on screen, so it starts on the same frame as the picture.
+    void getAudioEngine().preloadScore(OPENING_SCORE);
+  }, []);
+
+  useEffect(() => {
     if (phase !== "playing") return;
+    const engine = getAudioEngine();
     let frame = 0;
     let last = performance.now();
-    let accumulator = 0;
+    let shown = elapsedRef.current;
     const loop = (now: number) => {
       // Track real time so slow frames do not stretch the prologue; cap large gaps after a hidden tab.
       const delta = Math.min(0.25, (now - last) / 1000);
       last = now;
-      elapsedRef.current += delta;
-      if (elapsedRef.current >= INTRO_ENTRY_AT) {
+      const current = elapsedRef.current;
+      let next = current + delta;
+      // While the score plays, the picture follows it: the music cannot wait for a slow frame, the cut can.
+      const heard = engine.scoreTime();
+      if (heard !== null) {
+        if (heard >= current) next = heard;
+        else if (current - heard > SCORE_SLACK) engine.seekScore(next);
+        else next = current;
+      }
+      if (next >= INTRO_ENTRY_AT) {
         elapsedRef.current = INTRO_ENTRY_AT;
         setElapsed(INTRO_ENTRY_AT);
         setManualPhase("entry");
         return;
       }
-      accumulator += delta;
-      if (accumulator > 0.1) {
-        accumulator = 0;
-        setElapsed(elapsedRef.current);
+      elapsedRef.current = next;
+      // Scene changes and voice cues are shown on the frame they happen; everything else ten times a second.
+      if (Math.abs(next - shown) > 0.1 || introSceneAt(next) !== introSceneAt(shown) || introCueAt(next)?.id !== introCueAt(shown)?.id) {
+        shown = next;
+        setElapsed(next);
       }
       frame = window.requestAnimationFrame(loop);
     };
@@ -77,18 +108,47 @@ export function OpeningSequence() {
   useEffect(() => {
     if (phase !== "playing") return;
     const engine = getAudioEngine();
+    // The score carries every scene itself. What follows is the stand-in for when it is not playing.
+    if (engine.scoreActive) return;
+    const fired = sceneSfxRef.current;
+    // Scene 1 · absolute darkness — deep void drone.
     if (scene === 1) engine.playBed("void");
-    if (scene === 2) engine.playBed("earth");
+    // Scene 2 · the blue planet — warm living-world bed with a soft chime on arrival.
+    if (scene === 2) {
+      engine.playBed("earth");
+      if (!fired.has(2)) {
+        fired.add(2);
+        if (!reduced) engine.chime();
+      }
+    }
+    // Scene 3 · the interruption — music stops, hard impact, then urgent red-signal alerts.
     if (scene === 3 && !impactRef.current) {
       impactRef.current = true;
       engine.playBed("silence");
       engine.impact();
+      if (!reduced) engine.alert();
     }
+    // Scene 4 · the Galactic Supreme Court — courtroom bed rises in with an upward sweep.
     if (scene === 4) {
       engine.playBed("court");
       if (!reduced) engine.sweep("up");
     }
-    if (scene >= 5) engine.playBed("court");
+    // Scene 5 · Case No. 001 — title reveal swell over the courtroom bed.
+    if (scene === 5) {
+      engine.playBed("court");
+      if (!fired.has(5)) {
+        fired.add(5);
+        if (!reduced) engine.reveal();
+      }
+    }
+    // Scene 6 · your planet is waiting — courtroom bed with a resolving chime into the entry.
+    if (scene === 6) {
+      engine.playBed("court");
+      if (!fired.has(6)) {
+        fired.add(6);
+        if (!reduced) engine.chime();
+      }
+    }
   }, [phase, reduced, scene]);
 
   useEffect(() => {
@@ -107,19 +167,21 @@ export function OpeningSequence() {
       elapsedRef.current = INTRO_ENTRY_AT;
       setElapsed(INTRO_ENTRY_AT);
       setManualPhase("entry");
-      getAudioEngine().unlock();
-      getAudioEngine().playBed("court");
+      const engine = getAudioEngine();
+      engine.unlock();
+      engine.stopScore(0.8);
+      engine.playBed("court");
     };
     const replay = () => {
       stopLines();
       cueRef.current = null;
       impactRef.current = false;
+      sceneSfxRef.current.clear();
       elapsedRef.current = 0;
       setElapsed(0);
       setManualPhase("playing");
       setHoldIntro(true);
-      getAudioEngine().unlock();
-      getAudioEngine().playBed("void");
+      startOpeningScore(elapsedRef);
     };
     window.addEventListener("tribunal:skip", skip);
     window.addEventListener("tribunal:replay", replay);
@@ -129,24 +191,33 @@ export function OpeningSequence() {
     };
   }, [setHoldIntro]);
 
-  useEffect(() => () => stopLines(), []);
+  useEffect(
+    () => () => {
+      stopLines();
+      getAudioEngine().stopScore(0.6);
+    },
+    [],
+  );
 
   function begin() {
-    getAudioEngine().unlock();
     cueRef.current = null;
     impactRef.current = false;
+    sceneSfxRef.current.clear();
     elapsedRef.current = 0;
     setElapsed(0);
     setManualPhase("playing");
     setHoldIntro(true);
-    getAudioEngine().playBed("void");
+    startOpeningScore(elapsedRef);
   }
 
   function enterCourt() {
     stopLines();
-    getAudioEngine().unlock();
-    getAudioEngine().playBed("court");
-    getAudioEngine().sweep("up");
+    const engine = getAudioEngine();
+    engine.unlock();
+    engine.stopScore(1);
+    engine.releaseScore(OPENING_SCORE);
+    engine.playBed("court");
+    engine.sweep("up");
     setHoldIntro(false);
     completeIntro();
     router.push("/trial");

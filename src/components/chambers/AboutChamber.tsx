@@ -91,7 +91,9 @@ export function AboutChamber() {
           <section className="panel stack" style={{ height: "100%" }}>
             <h2 className="display">Sound and image</h2>
             <p>
-              The score is synthesized live in the browser with the Web Audio API; no recorded music is shipped. Fixed dialogue is pre-generated with
+              The prologue’s score is an original instrumental piece, synthesized by this project’s own code (no recordings of instruments, no sample
+              library, no AI music service) and shipped as one audio file. The music of the chambers is synthesized live in the browser with the Web
+              Audio API. Fixed dialogue is pre-generated with
               a text-to-speech studio voice and stored as files ({coverage.recorded} of {coverage.total} lines recorded); lines without a recording, and
               Chronos’s generated opinions when the studio is unavailable, use the browser’s own speech synthesis. Captions are available for every line.
             </p>

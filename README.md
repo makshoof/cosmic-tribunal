@@ -24,6 +24,7 @@ Open http://localhost:3000. Choose **Begin the hearing**, or skip the prologue. 
 | `npm run check:logic` | Pure-logic checks: illustrative index, rate limiting, sanitising, UUIDs |
 | `npm run check:smoke` | HTTP checks against a running server (`SMOKE_BASE`, default `http://localhost:3456`): every route, 404, security headers, all API routes incl. validation, PDF output, key-leak scan |
 | `npm run voices` | Pre-generate fixed dialogue with ElevenLabs (see Audio) |
+| `npm run score` | Compose and render the prologue's score to `public/audio/score/` (needs ffmpeg; see Audio) |
 
 ## Environment variables
 
@@ -57,7 +58,8 @@ API: `POST /api/chronos` (and `GET` status), `POST /api/voice` (and `GET` status
 
 ## Audio
 
-- **Music and effects** are synthesized in the browser (Web Audio API). Each chamber has its own bed; dialogue ducks the music.
+- **Music and effects** of the chambers are synthesized in the browser (Web Audio API). Each chamber has its own bed; dialogue ducks the music.
+- **The prologue's score** (`public/audio/score/opening-theme.mp3`, 114 s) is an original instrumental piece, synthesized offline by `npm run score` (`scripts/compose-score.mjs`): no sample library, no recordings, no AI music service. It is written against the prologue's scene clock, and while it plays the picture follows it. Without the file, the prologue falls back to the synthesized beds and effects.
 - **Fixed dialogue** is pre-generated once and committed under `public/audio/dialogue/`. The index is `src/data/voice-manifest.json`; the player only uses a recording when the hash of the on-screen text matches, so nothing stale or missing is ever referenced. Lines without a recording fall back to `speechSynthesis`. Captions work for every line.
 - **Live speech** (`/api/voice`) is used only for Chronos's generated opinions and falls back to the browser voice with an on-screen note.
 

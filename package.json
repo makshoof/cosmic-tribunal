@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "check:logic": "node --import ./scripts/ts-loader.mjs scripts/logic-check.mjs",
     "check:smoke": "node scripts/smoke-check.mjs",
-    "voices": "node --import ./scripts/ts-loader.mjs scripts/generate-voices.mjs"
+    "voices": "node --import ./scripts/ts-loader.mjs scripts/generate-voices.mjs",
+    "score": "node --import ./scripts/ts-loader.mjs scripts/compose-score.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

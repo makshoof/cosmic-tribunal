@@ -2,7 +2,22 @@
 
 ## What is procedural
 
-Music, impacts, scanning sweeps, and room tones are synthesized in the browser by `src/engine/audio-engine.ts`. No recorded music is shipped, and none is required.
+The music of every chamber, the impacts, the scanning sweeps and the room tones are synthesized live in the browser by `src/engine/audio-engine.ts`.
+
+## The opening score
+
+`public/audio/score/opening-theme.mp3` (114 seconds, about 2.4 MB) is the music of the prologue: an original instrumental piece written for this project. It is not a recording of instruments and it was not made by an AI music service. `scripts/compose-score.mjs` synthesizes every sound in it (strings, brass, piano, drums, impacts, the reverb) sample by sample, with no sample library and no external service, and the same source always renders the same audio. It contains no voices of any kind.
+
+- The piece is written against the prologue's scene clock in `src/data/dialogue.ts`. Its hits and silences sit on the scene changes at 14, 40, 62, 88 and 104 seconds, and its loud statements sit in the gaps between the voice lines. The script refuses to render when those boundaries have moved, so the music cannot silently fall out of step with the picture.
+- `opening-theme.json` records what was rendered: length, loudness (-16 LUFS integrated, true peak -1.3 dBFS) and the moments the music is built on.
+- In the browser, the prologue fetches and decodes the file while the gate is on screen and plays it through the music bus, so voices duck it like any bed. While it plays, the scene clock follows it, so picture and music cannot drift apart. If the file is missing or cannot be decoded, the synthesized beds and effects carry the prologue instead.
+
+```bash
+# needs ffmpeg on the PATH; takes about a minute and a half on a laptop
+npm run score                 # render the MP3 and its sidecar
+npm run score -- --analyze    # also print loudness per second, the level of each instrument family, and the level under each voice line
+npm run score -- --pictures   # also write a spectrogram and a waveform PNG to the OS temp folder
+```
 
 ## What is pre-generated
 
